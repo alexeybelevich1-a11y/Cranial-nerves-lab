@@ -1,36 +1,18 @@
-# NeuroSim 3D — Cranial Nerve Exam & Ocular Motility Simulator
+# NeuroSim 3D — Cranial Nerve, Ocular Motility, Cover-Uncover & HINTS Simulator
 
 ## Overview
-A zero-build, pure client-side 3D medical simulator built with HTML, CSS, vanilla JavaScript, and Three.js (`r128`) designed to help physicians and medical trainees master:
-1. **The Cranial Nerve I–XII Exam** (normal baseline by default, plus nerve-by-nerve deficit injection and random mystery exam drills).
-2. **Extraocular Muscle Biomechanics (CN III, IV, VI, MLF/INO, Horner, RAPD)** with a **3D Orbital Muscle X-Ray** showing all 12 muscles + trochlea pulley + optic nerves dynamically contracting/stretching, plus a **Live Patient Diplopia Simulator** and **Parks-Bielschowsky Head Tilt**.
-3. **Order & Memorization Drills** (CN I–XII sequence builder, 8-step bedside spatial flow, 12-question rapid-fire quiz).
-4. **12 Blind Clinical Cases** with automated exam logging, localization/diagnosis submission, and full neuroanatomical debriefs.
+A 100% offline, zero-build client-side 3D clinical simulator built with HTML, CSS, vanilla JavaScript, and locally vendored Three.js (`r128`) for mastering:
+1. **The Cranial Nerve I–XII Exam & Bilateral Sandbox** — 23 syndromes with independent Right / Left / Bilateral toggles and an interactive **Zero-Spoiler Mystery Deficit Guess & Check** drill.
+2. **Extraocular Muscle, Cover-Uncover & HINTS Vestibular Lab** — 12-muscle 3D orbital X-ray with trochlear pulley, **3D Spielmann Translucent Occluder** (`🥄 Occluder` & `⇄ Alt Cover` for tropias and **Skew Deviation**), **Full HINTS Exam** (`⚡ HIT R / HIT L` with 3D VOR lock vs. peripheral catch-up saccade & unidirectional vs. direction-changing gaze-evoked nystagmus), **Ocular Myasthenia Gravis** (sustained upgaze fatigability + Cogan lid twitch), **One-and-a-Half Syndrome**, and a **Patient-POV Subjective Diplopia Simulator**.
+3. **CN II Visual Fields & Direct Ophthalmoscopy Scope** — Pop-up clinical scope rendering OD/OS Humphrey-style perimetry maps (central scotoma, enlarged blind spot, bitemporal hemianopia, homonymous hemianopia) and fundus optic discs (normal, Frisén Grade 3 papilledema, temporal pallor, diabetic retinopathy).
+4. **Order, Interactive Bedside Flow & 18-Question Shuffled Board Quiz** — CN I–XII sequence builder, clickable 8-step bedside spatial demonstration, and Fisher-Yates randomized rapid-fire quiz.
+5. **15 Blind Clinical Cases with 3-Part Grading** — Zero-spoiler objective exam logging, Step 1 CN/Pathway grading, Step 2 Diagnosis grading, and **Bedside Exam Thoroughness** scoring (tracking critical maneuvers performed vs. missed).
 
 ## File Structure
-- `index.html` — Application shell, 3D viewport HUD, 9-gaze pad, Bielschowsky head-tilt slider, and bedside maneuver chips.
+- `index.html` — Application shell, 3D HUD, CN II Scope modal, 9-gaze pad, Bielschowsky slider, and bedside/HINTS maneuver strip.
 - `styles.css` — Dark clinical telemetry UI theme.
-- `js/data.js` — Clinical reference data (`CRANIAL_NERVES`, `EOM_MUSCLES`, `PATHOLOGY_PRESETS`, `NERVE_DEFICITS`, `CLINICAL_CASES`, `RAPID_FIRE_QUESTIONS`, `BEDSIDE_FLOW`).
-- `js/scene3d.js` — HINTS engine (VOR head impulse, jerk nystagmus, cover/alternate-cover), procedural Three.js 3D patient bust, eye/pupil/eyelid/cornea physics, 12-muscle orbital X-ray rig, facial expression & oral cavity (soft palate, uvula, tongue) rig, neck SCM/trapezius rig, and 3D exam tools (fixation target, penlight, cotton wisp).
-- `js/app.js` — UI controller for all 4 modes, live telemetry/diplopia canvas rendering, maneuver evaluation, mystery deficit randomizer, and case grading.
-
-## Coordinate Convention (`js/scene3d.js`)
-- Patient faces `+Z` toward the examiner/camera.
-- **Patient's RIGHT (OD)** = `-X` (screen left).
-- **Patient's LEFT (OS)** = `+X` (screen right).
-- Eye rotations (`YXZ` Euler): `+yaw` rotates toward Patient's LEFT (`+X`); `-pitch` elevates (`+Y`); `+pitch` depresses (`-Y`).
-- Head tilt (`headGroup.rotation.z`): `+deg` tilts toward Patient's RIGHT shoulder (`-X`); `-deg` tilts toward Patient's LEFT shoulder (`+X`).
-
-## Suggested Areas for Review & Improvement
-1. **3D Anatomical Realism:** Upgrade the procedural head/face geometry (or load an open-license anatomically rigged GLTF head mesh with blendshapes/morph targets for brows, eyelids, smile, jaw, palate, and tongue) for more lifelike facial landmarks.
-2. **Advanced Eye Exam Maneuvers:**
-   - Add an interactive **Cover / Uncover & Alternate Cover Test** (3D occluder paddle) to distinguish tropias vs. phorias and manifest skew deviation.
-   - Add **Myasthenia Gravis** fatigable ptosis (sustained upgaze worsening + Cogan lid twitch) and **One-and-a-Half Syndrome**.
-   - Add left/right side toggles for every single nerve deficit in `NERVE_DEFICITS`.
-3. **Interactive Visual Fields & Fundoscopy Visuals:** Render an interactive 2D/3D visual field map and realistic fundoscopic disc viewer (normal, papilledema, optic atrophy) instead of text-only toast output.
-
-## Done
-- HINTS exam (head impulse with catch-up saccade, unidirectional vs direction-changing nystagmus, test of skew with occluder) + cases 11–12.
-- More natural face: warm skin lighting, almond eyelid fissure, sculpted nose, tapered lips with a seamless skin cover over the oral cavity (no dark ring around the mouth).
-- Three.js bundled locally (`js/vendor/three.min.js`) — runs fully offline.
-- Clinical content review: imaging for all acute CN III palsies, INO localized to MLF, ONTT steroid nuance, consistent pupil sizes, incomitant CN VI deviation.
+- `js/vendor/three.min.js` — Locally bundled Three.js `r128` (works offline over `file://` and `http://`).
+- `js/data.js` — Clinical reference data (`CRANIAL_NERVES`, `EOM_MUSCLES`, `PATHOLOGY_PRESETS`, `SANDBOX_ITEMS`, `NERVE_DEFICITS`, `EXTRA_PATHWAYS`, `CLINICAL_CASES`, `RAPID_FIRE_QUESTIONS`, `BEDSIDE_FLOW`).
+- `js/scene3d.js` — Procedural 3D patient rig, head-compensated gaze & VOR physics, 12-muscle X-ray rig, 3D ophthalmic occluder, 512 Hz tuning fork, in-place lip curve deformation, segmented dental arches, palate/uvula/tongue rig, and neck SCM/trapezius rig.
+- `js/app.js` — UI controller, CN II perimetry/fundoscopy canvas renderers, zero-spoiler blind exam dispatcher, 3-part case grading, and keyboard shortcuts.
+- `build-standalone.ps1` — UTF-8 bundler generating the single-file offline `NeuroSim3D-standalone.html`.
