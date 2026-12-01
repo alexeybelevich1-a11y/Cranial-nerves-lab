@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060a14" />
+  <meta name="description" content="Offline-capable 3D Cranial Nerve (CN I–XII), Ocular Motility, Cover-Uncover, and HINTS Exam clinical simulator." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NeuroSim 3D" />
   <title>NeuroSim 3D — Cranial Nerve, Ocular Motility &amp; HINTS Simulator</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <style>
 :root {
   --bg-base: #070c16;
@@ -1174,6 +1182,9 @@ window.HUMAN_HEAD_ASSET = {"posScale":10000,"uvScale":10000,"eyeRightOD":[-0.328
         <button class="mode-tab" data-mode="cases" role="tab" aria-selected="false">
           <span class="tab-num">4</span> Cases
           <span class="badge-pill" id="casesSolvedBadge">0/15</span>
+        </button>
+        <button class="mode-tab" id="btnInstallPwa" style="display:none; color:var(--emerald); border-color:rgba(52,211,153,0.45);" title="Install NeuroSim 3D as an offline app">
+          ⬇ Install
         </button>
       </nav>
     </header>
@@ -7374,7 +7385,7 @@ window.CNScene3D = (function () {
   }
 
   function bindGlobalControls() {
-    document.querySelectorAll('.mode-tab').forEach((tab) => {
+    document.querySelectorAll('.mode-tab[data-mode]').forEach((tab) => {
       tab.addEventListener('click', () => switchMode(tab.dataset.mode));
     });
 
@@ -7480,10 +7491,44 @@ window.CNScene3D = (function () {
     });
   }
 
+  function initPWA() {
+    const canSW = 'serviceWorker' in navigator &&
+      (window.location.protocol === 'https:' ||
+       window.location.hostname === 'localhost' ||
+       window.location.hostname === '127.0.0.1');
+    if (canSW) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById('btnInstallPwa');
+    if (!btnInstall) return;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = '';
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.style.display = 'none';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      btnInstall.style.display = 'none';
+    });
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     updateSolvedBadge();
     init3D();
     bindGlobalControls();
+    initPWA();
     switchMode('guided');
   });
 })();

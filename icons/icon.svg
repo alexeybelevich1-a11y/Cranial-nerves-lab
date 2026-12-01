@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#0f1f3a"/>
+      <stop offset="100%" stop-color="#060a14"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <radialGradient id="iris" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#020617"/>
+      <stop offset="46%" stop-color="#020617"/>
+      <stop offset="52%" stop-color="#0ea5e9"/>
+      <stop offset="86%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#accent)" stroke-width="10" stroke-opacity="0.35" stroke-dasharray="18 14"/>
+  <!-- Stylized clinical ocular & cranial nerve arc -->
+  <path d="M 78 256 C 138 158, 374 158, 434 256 C 374 354, 138 354, 78 256 Z" fill="#0b172a" stroke="url(#accent)" stroke-width="16" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="78" fill="url(#iris)"/>
+  <!-- Corneal light reflex -->
+  <circle cx="282" cy="230" r="15" fill="#ffffff" fill-opacity="0.92"/>
+  <circle cx="234" cy="276" r="6" fill="#e0f2fe" fill-opacity="0.7"/>
+  <!-- 6 Cardinal EOM vector ticks -->
+  <g stroke="#34d399" stroke-width="10" stroke-linecap="round" opacity="0.88">
+    <line x1="256" y1="74" x2="256" y2="104"/>
+    <line x1="256" y1="408" x2="256" y2="438"/>
+    <line x1="126" y1="126" x2="148" y2="148"/>
+    <line x1="386" y1="126" x2="364" y2="148"/>
+    <line x1="126" y1="386" x2="148" y2="364"/>
+    <line x1="386" y1="386" x2="364" y2="364"/>
+  </g>
+</svg>

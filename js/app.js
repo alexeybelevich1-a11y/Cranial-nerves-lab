@@ -1936,7 +1936,7 @@
   }
 
   function bindGlobalControls() {
-    document.querySelectorAll('.mode-tab').forEach((tab) => {
+    document.querySelectorAll('.mode-tab[data-mode]').forEach((tab) => {
       tab.addEventListener('click', () => switchMode(tab.dataset.mode));
     });
 
@@ -2042,10 +2042,44 @@
     });
   }
 
+  function initPWA() {
+    const canSW = 'serviceWorker' in navigator &&
+      (window.location.protocol === 'https:' ||
+       window.location.hostname === 'localhost' ||
+       window.location.hostname === '127.0.0.1');
+    if (canSW) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById('btnInstallPwa');
+    if (!btnInstall) return;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = '';
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.style.display = 'none';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      btnInstall.style.display = 'none';
+    });
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     updateSolvedBadge();
     init3D();
     bindGlobalControls();
+    initPWA();
     switchMode('guided');
   });
 })();
