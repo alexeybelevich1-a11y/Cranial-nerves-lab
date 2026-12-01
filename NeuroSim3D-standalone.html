@@ -3475,10 +3475,11 @@ window.CNScene3D = (function () {
 
       const od = ASSET.eyeRightOD;
       const os = ASSET.eyeLeftOS;
-      const eyeR = ASSET.eyeRadius * 0.985;
+      // Seat eyeballs cleanly behind the palpebral eyelid arc so ptosis, blinking & lid closure sweep in front of the cornea!
+      const eyeR = ASSET.eyeRadius * 0.78;
       this.eyes = {
-        right: this._buildEyeUnit('right', od[0], od[1], od[2], eyeR),
-        left: this._buildEyeUnit('left', os[0], os[1], os[2], eyeR)
+        right: this._buildEyeUnit('right', od[0], od[1], od[2] - 0.012, eyeR),
+        left: this._buildEyeUnit('left', os[0], os[1], os[2] - 0.012, eyeR)
       };
 
       // === ILLUMINATED OROPHARYNX: SOFT PALATE, UVULA (IX/X) & TONGUE (XII) ===
@@ -3531,14 +3532,14 @@ window.CNScene3D = (function () {
       globeGroup.add(new THREE.Mesh(scleraGeo, scleraMat));
 
       const iris = new THREE.Mesh(
-        new THREE.CircleGeometry(R * 0.47, 40),
+        new THREE.CircleGeometry(R * 0.54, 40),
         new THREE.MeshStandardMaterial({ map: this.irisTex, roughness: 0.22, metalness: 0.04 })
       );
       iris.position.z = R * 0.888;
       globeGroup.add(iris);
 
       const pupil = new THREE.Mesh(
-        new THREE.CircleGeometry(R * 0.195, 32),
+        new THREE.CircleGeometry(R * 0.225, 32),
         new THREE.MeshBasicMaterial({ color: 0x040609 })
       );
       pupil.position.z = R * 0.896;
@@ -5126,22 +5127,22 @@ window.CNScene3D = (function () {
         coganWide = Math.sin((this.coganTwitchTimer / 0.55) * Math.PI) * 0.85;
       }
 
-      let closeR = Math.max(ptosisR * 0.92, m.blinkRight, smellCloseEyes);
-      let closeL = Math.min(1, Math.max(ptosisL * 0.92, m.blinkLeft, smellCloseEyes));
+      let closeR = Math.max(ptosisR * 1.12, m.blinkRight, smellCloseEyes);
+      let closeL = Math.max(ptosisL * 1.12, m.blinkLeft, smellCloseEyes);
       if (this.liftRightLid) closeR = 0;
       if (this.liftLeftLid) closeL = 0;
 
       if (m.squeezeEyes > 0.1) {
-        closeR = p.rightCN7_LMN ? 0.14 : (p.rightCN7_mild ? 0.72 : 1.06);
-        closeL = p.leftCN7_LMN ? 0.14 : (p.leftCN7_mild ? 0.72 : 1.06);
+        closeR = p.rightCN7_LMN ? 0.14 : (p.rightCN7_mild ? 0.72 : 1.12);
+        closeL = p.leftCN7_LMN ? 0.14 : (p.leftCN7_mild ? 0.72 : 1.12);
         setW('eyeSquint_R', p.rightCN7_LMN ? 0.0 : 1.05);
         setW('eyeSquint_L', p.leftCN7_LMN ? 0.0 : 1.05);
         setW('cheekSquint_R', p.rightCN7_LMN ? 0.0 : 0.85);
         setW('cheekSquint_L', p.leftCN7_LMN ? 0.0 : 0.85);
       }
 
-      setW('eyeBlink_R', THREE.MathUtils.clamp(closeR, 0, 1.08));
-      setW('eyeBlink_L', THREE.MathUtils.clamp(closeL, 0, 1.08));
+      setW('eyeBlink_R', THREE.MathUtils.clamp(closeR, 0, 1.16));
+      setW('eyeBlink_L', THREE.MathUtils.clamp(closeL, 0, 1.16));
       const wideR = this.liftRightLid ? 0.72 : Math.max(coganWide, (p.rightCN7_LMN && m.squeezeEyes < 0.1) ? 0.42 : 0);
       const wideL = this.liftLeftLid ? 0.72 : Math.max(coganWide * 0.75, (p.leftCN7_LMN && m.squeezeEyes < 0.1) ? 0.42 : 0);
       setW('eyeWide_R', wideR);
