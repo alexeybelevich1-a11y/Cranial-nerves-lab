@@ -3488,18 +3488,21 @@ window.CNScene3D = (function () {
 
     _createForeheadWrinkles(sideSign) {
       const group = new THREE.Group();
-      const mat = new THREE.MeshBasicMaterial({ color: 0x8c5a3e, transparent: true, opacity: 0 });
-      for (let row = 0; row < 2; row++) {
-        const y = 0.64 + row * 0.095;
-        const z = 0.56 - row * 0.055;
+      const mat = new THREE.MeshBasicMaterial({ color: 0x6b3e26, transparent: true, opacity: 0 });
+      const rows = [
+        { y: 0.62, z0: 0.588, z1: 0.542, z2: 0.448 },
+        { y: 0.69, z0: 0.578, z1: 0.526, z2: 0.410 },
+        { y: 0.76, z0: 0.562, z1: 0.502, z2: 0.348 }
+      ];
+      rows.forEach((r) => {
         const pts = [
-          new THREE.Vector3(sideSign * 0.08, y, z + 0.05),
-          new THREE.Vector3(sideSign * 0.28, y + 0.018, z + 0.01),
-          new THREE.Vector3(sideSign * 0.48, y - 0.012, z - 0.08)
+          new THREE.Vector3(sideSign * 0.06, r.y, r.z0),
+          new THREE.Vector3(sideSign * 0.25, r.y + 0.016, r.z1),
+          new THREE.Vector3(sideSign * 0.44, r.y - 0.010, r.z2)
         ];
         const curve = new THREE.CatmullRomCurve3(pts);
-        group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.0055, 6, false), mat));
-      }
+        group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.0068, 6, false), mat));
+      });
       group.userData.mat = mat;
       return group;
     }
@@ -5108,7 +5111,7 @@ window.CNScene3D = (function () {
 
       // Compute target ARKit blendshape weights (NOTE: _R = Patient's RIGHT [-X], _L = Patient's LEFT [+X]!)
       const tw = {};
-      const setW = (k, val) => { tw[k] = THREE.MathUtils.clamp(val, 0, 1.15); };
+      const setW = (k, val) => { tw[k] = THREE.MathUtils.clamp(val, 0, 1.85); };
 
       // 1) Eyelids: Ptosis, Blink, Squeeze (Lagophthalmos in LMN VII), Lift Lid, Cogan Twitch & Gaze Follow
       let ptosisR = p.rightPtosis || 0;
@@ -5129,18 +5132,20 @@ window.CNScene3D = (function () {
       if (this.liftLeftLid) closeL = 0;
 
       if (m.squeezeEyes > 0.1) {
-        closeR = p.rightCN7_LMN ? 0.24 : (p.rightCN7_mild ? 0.72 : 1.0);
-        closeL = p.leftCN7_LMN ? 0.24 : (p.leftCN7_mild ? 0.72 : 1.0);
-        setW('eyeSquint_R', p.rightCN7_LMN ? 0.05 : 0.85);
-        setW('eyeSquint_L', p.leftCN7_LMN ? 0.05 : 0.85);
-        setW('cheekSquint_R', p.rightCN7_LMN ? 0.0 : 0.55);
-        setW('cheekSquint_L', p.leftCN7_LMN ? 0.0 : 0.55);
+        closeR = p.rightCN7_LMN ? 0.14 : (p.rightCN7_mild ? 0.72 : 1.06);
+        closeL = p.leftCN7_LMN ? 0.14 : (p.leftCN7_mild ? 0.72 : 1.06);
+        setW('eyeSquint_R', p.rightCN7_LMN ? 0.0 : 1.05);
+        setW('eyeSquint_L', p.leftCN7_LMN ? 0.0 : 1.05);
+        setW('cheekSquint_R', p.rightCN7_LMN ? 0.0 : 0.85);
+        setW('cheekSquint_L', p.leftCN7_LMN ? 0.0 : 0.85);
       }
 
-      setW('eyeBlink_R', closeR);
-      setW('eyeBlink_L', closeL);
-      setW('eyeWide_R', this.liftRightLid ? 0.65 : coganWide);
-      setW('eyeWide_L', this.liftLeftLid ? 0.65 : coganWide * 0.75);
+      setW('eyeBlink_R', THREE.MathUtils.clamp(closeR, 0, 1.08));
+      setW('eyeBlink_L', THREE.MathUtils.clamp(closeL, 0, 1.08));
+      const wideR = this.liftRightLid ? 0.72 : Math.max(coganWide, (p.rightCN7_LMN && m.squeezeEyes < 0.1) ? 0.42 : 0);
+      const wideL = this.liftLeftLid ? 0.72 : Math.max(coganWide * 0.75, (p.leftCN7_LMN && m.squeezeEyes < 0.1) ? 0.42 : 0);
+      setW('eyeWide_R', wideR);
+      setW('eyeWide_L', wideL);
 
       // Subtle natural eyelid gaze-tracking
       const upR = Math.max(0, -this.eyeAngles.right.pitch / 0.42) * (1 - closeR);
@@ -5153,56 +5158,71 @@ window.CNScene3D = (function () {
       setW('eyeLookDown_L', dnL * 0.65);
 
       // 2) Eyebrows & Forehead (CN VII UMN Forehead Sparing vs LMN Paralysis!)
-      const rBrowGain = p.rightCN7_LMN ? 0.0 : (p.rightCN7_mild ? 0.50 : 1.0);
-      const lBrowGain = p.leftCN7_LMN ? 0.0 : (p.leftCN7_mild ? 0.50 : 1.0);
-      setW('browOuterUp_R', m.raiseBrows * rBrowGain);
-      setW('browOuterUp_L', m.raiseBrows * lBrowGain);
-      setW('browInnerUp', Math.max(m.raiseBrows * ((rBrowGain + lBrowGain) * 0.5), smellConfused * 0.65));
-      if (p.rightCN7_LMN || smellConfused > 0.1) setW('browDown_R', Math.max(p.rightCN7_LMN ? 0.25 : 0, smellConfused * 0.6));
-      if (p.leftCN7_LMN || smellConfused > 0.1) setW('browDown_L', Math.max(p.leftCN7_LMN ? 0.25 : 0, smellConfused * 0.6));
+      const rBrowGain = p.rightCN7_LMN ? 0.0 : (p.rightCN7_mild ? 0.48 : 1.0);
+      const lBrowGain = p.leftCN7_LMN ? 0.0 : (p.leftCN7_mild ? 0.48 : 1.0);
+      const unilateralBrowPalsy = (p.rightCN7_LMN && !p.leftCN7_LMN) || (p.leftCN7_LMN && !p.rightCN7_LMN);
+      setW('browOuterUp_R', m.raiseBrows * rBrowGain * 1.65);
+      setW('browOuterUp_L', m.raiseBrows * lBrowGain * 1.65);
+      // Avoid bilateral browInnerUp lifting the paralyzed brow in unilateral LMN VII!
+      const innerUpVal = unilateralBrowPalsy ? 0.0 : (m.raiseBrows * ((rBrowGain + lBrowGain) * 0.5) * 0.95);
+      setW('browInnerUp', Math.max(innerUpVal, smellConfused * 0.65));
+      if (p.rightCN7_LMN || smellConfused > 0.1) setW('browDown_R', Math.max(p.rightCN7_LMN ? (0.78 + m.raiseBrows * 0.25) : 0, smellConfused * 0.6));
+      if (p.leftCN7_LMN || smellConfused > 0.1) setW('browDown_L', Math.max(p.leftCN7_LMN ? (0.78 + m.raiseBrows * 0.25) : 0, smellConfused * 0.6));
       if (smellFlare > 0.02) { setW('noseSneer_R', smellFlare * 0.55); setW('noseSneer_L', smellFlare * 0.55); }
 
-      this.rightWrinkles.userData.mat.opacity = THREE.MathUtils.lerp(this.rightWrinkles.userData.mat.opacity, m.raiseBrows * rBrowGain * 0.42, lerpF);
-      this.leftWrinkles.userData.mat.opacity = THREE.MathUtils.lerp(this.leftWrinkles.userData.mat.opacity, m.raiseBrows * lBrowGain * 0.42, lerpF);
+      this.rightWrinkles.userData.mat.opacity = THREE.MathUtils.lerp(this.rightWrinkles.userData.mat.opacity, m.raiseBrows * rBrowGain * 0.72, lerpF);
+      this.leftWrinkles.userData.mat.opacity = THREE.MathUtils.lerp(this.leftWrinkles.userData.mat.opacity, m.raiseBrows * lBrowGain * 0.72, lerpF);
 
-      // 3) Smile & Lower Facial Droop (CN VII)
-      const rFaceWeak = p.rightCN7_LMN ? 1.0 : (p.rightCN7_UMN ? 0.88 : (p.rightCN7_mild ? 0.42 : 0));
-      const lFaceWeak = p.leftCN7_LMN ? 1.0 : (p.leftCN7_UMN ? 0.88 : (p.leftCN7_mild ? 0.42 : 0));
+      // 3) Smile & Lower Facial Droop (CN VII LMN & UMN — unmistakable resting & active asymmetry!)
+      const rFaceWeak = p.rightCN7_LMN ? 1.0 : (p.rightCN7_UMN ? 0.92 : (p.rightCN7_mild ? 0.45 : 0));
+      const lFaceWeak = p.leftCN7_LMN ? 1.0 : (p.leftCN7_UMN ? 0.92 : (p.leftCN7_mild ? 0.45 : 0));
 
-      setW('mouthSmile_R', m.smile * (1 - rFaceWeak * 0.95));
-      setW('mouthSmile_L', m.smile * (1 - lFaceWeak * 0.95));
+      setW('mouthSmile_R', m.smile * (1 - rFaceWeak) * 1.55);
+      setW('mouthSmile_L', m.smile * (1 - lFaceWeak) * 1.55);
       if (m.smile > 0.1) {
-        setW('cheekSquint_R', Math.max(tw.cheekSquint_R || 0, m.smile * (1 - rFaceWeak) * 0.5));
-        setW('cheekSquint_L', Math.max(tw.cheekSquint_L || 0, m.smile * (1 - lFaceWeak) * 0.5));
+        setW('mouthUpperUp_R', m.smile * (1 - rFaceWeak) * 0.85);
+        setW('mouthUpperUp_L', m.smile * (1 - lFaceWeak) * 0.85);
+        setW('cheekSquint_R', Math.max(tw.cheekSquint_R || 0, m.smile * (1 - rFaceWeak) * 0.95));
+        setW('cheekSquint_L', Math.max(tw.cheekSquint_L || 0, m.smile * (1 - lFaceWeak) * 0.95));
       }
-      // Subtle resting & active lower droop on weak side
+      // Distinct resting & active oral commissure droop + contralateral pull toward intact side
       if (rFaceWeak > 0.2) {
-        setW('mouthFrown_R', rFaceWeak * (0.42 + m.smile * 0.45));
-        if (m.smile > 0.2 && lFaceWeak < 0.2) setW('mouthLeft', m.smile * 0.35);
+        setW('mouthFrown_R', rFaceWeak * (1.20 + m.smile * 0.45));
+        setW('mouthLowerDown_R', rFaceWeak * (0.42 + m.smile * 0.28));
+        if (lFaceWeak < 0.2) setW('mouthLeft', rFaceWeak * (0.38 + m.smile * 0.78));
       }
       if (lFaceWeak > 0.2) {
-        setW('mouthFrown_L', lFaceWeak * (0.42 + m.smile * 0.45));
-        if (m.smile > 0.2 && rFaceWeak < 0.2) setW('mouthRight', m.smile * 0.35);
+        setW('mouthFrown_L', lFaceWeak * (1.20 + m.smile * 0.45));
+        setW('mouthLowerDown_L', lFaceWeak * (0.42 + m.smile * 0.28));
+        if (rFaceWeak < 0.2) setW('mouthRight', lFaceWeak * (0.38 + m.smile * 0.78));
       }
 
       // 4) Jaw Opening, Clench, Jaw Jerk, Cheek Puff & Tongue-in-Cheek Push
       const effJawOpen = Math.max(m.jawOpen, jawJerkOpen);
       setW('jawOpen', effJawOpen);
-      if (p.rightCN5_motor && effJawOpen > 0.1) setW('jawRight', effJawOpen * 0.95);
-      if (p.leftCN5_motor && effJawOpen > 0.1) setW('jawLeft', effJawOpen * 0.95);
+      if (p.rightCN5_motor && effJawOpen > 0.1) setW('jawRight', effJawOpen * 1.15);
+      if (p.leftCN5_motor && effJawOpen > 0.1) setW('jawLeft', effJawOpen * 1.15);
 
       if (m.jawClench > 0.1) {
-        setW('mouthPress_R', p.rightCN5_motor ? 0.12 : 0.85);
-        setW('mouthPress_L', p.leftCN5_motor ? 0.12 : 0.85);
-        setW('cheekSquint_R', p.rightCN5_motor ? 0.08 : 0.50);
-        setW('cheekSquint_L', p.leftCN5_motor ? 0.08 : 0.50);
+        setW('cheekSquint_R', p.rightCN5_motor ? 0.05 : 0.85);
+        setW('cheekSquint_L', p.leftCN5_motor ? 0.05 : 0.85);
+        setW('mouthFrown_R', p.rightCN5_motor ? 0.05 : 0.35);
+        setW('mouthFrown_L', p.leftCN5_motor ? 0.05 : 0.35);
       }
 
       if (m.cheekPuff > 0.1) {
         const anyWeak7 = (rFaceWeak > 0.5 || lFaceWeak > 0.5);
-        setW('cheekPuff', anyWeak7 ? 0.45 : 1.0);
-        if (rFaceWeak > 0.5) setW('mouthFrown_R', 0.72);
-        if (lFaceWeak > 0.5) setW('mouthFrown_L', 0.72);
+        setW('cheekPuff', anyWeak7 ? 0.52 : 1.25);
+        if (rFaceWeak > 0.5) {
+          setW('mouthFrown_R', 1.45);
+          setW('mouthLowerDown_R', 0.65);
+          setW('mouthLeft', 0.72);
+        }
+        if (lFaceWeak > 0.5) {
+          setW('mouthFrown_L', 1.45);
+          setW('mouthLowerDown_L', 0.65);
+          setW('mouthRight', 0.72);
+        }
       }
 
       if (m.tonguePushSide) {
